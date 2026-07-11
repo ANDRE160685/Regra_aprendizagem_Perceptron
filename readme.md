@@ -1,8 +1,61 @@
-Aqui está uma implementação simples e didática do Perceptron em Python puro (sem usar bibliotecas complexas como TensorFlow ou PyTorch), utilizando apenas o numpy para facilitar as operações matemáticas.
 
-Vamos treinar o Perceptron para aprender a porta lógica AND (E). O operador AND funciona assim: a resposta só é 1 se as duas entradas forem 1. É um problema clássico e linearmente separável.
+Este código implementa um **Perceptron de Camada Única** (Single-Layer Perceptron), que é o tipo mais antigo e simples de rede neural artificial, inventado por Frank Rosenblatt em 1958.
 
-Vamos dissecar esse código linha por linha. Para facilitar, dividi a explicação nas 4 grandes partes que compõem o script: a **Inicialização**, a **Previsão**, o **Treinamento** e a **Execução Prática**.
+No exemplo específico do código, ele está sendo treinado para aprender o comportamento de uma **porta lógica AND** (E).
+
+---
+
+## Como o código funciona por dentro?
+
+O Perceptron funciona como um classificador linear simples. Ele tenta encontrar uma linha (ou hiperplano) que separe duas classes de dados (neste caso, as respostas `0` e `1`).
+
+O algoritmo segue três fases bem claras:
+
+### 1. Inicialização (`__init__`)
+
+O modelo começa sem saber nada. Ele cria pesos aleatórios bem pequenos para cada entrada e define o viés (*bias*, que funciona como um ajuste de inclinação da linha) como zero. Ele também define a taxa de aprendizagem (eta) e o número máximo de épocas (rodadas de treino).
+
+### 2. A Previsão (`predicao`)
+
+Para decidir se a resposta é `0` ou `1`, o neurônio faz o seguinte cálculo matemático:
+
+1. **Soma Ponderada:** Multiplica cada entrada por seu respectivo peso e soma tudo, adicionando o viés no final.
+
+z = (x_1 * w_1 + x_2 * w_2 + ...) + {bias}
+
+
+2. **Função de Ativação:** Passa esse resultado por uma **função degrau** (Step Function). Se a soma for maior que zero, a resposta é `1`. Se for menor ou igual a zero, a resposta é `0`.
+
+### 3. O Treinamento (`treinar`)
+
+O algoritmo olha para cada linha da tabela verdade do AND e faz uma previsão. Se ele errar, ele ajusta os pesos usando a **Regra de Aprendizado do Perceptron**:
+
+Delta_w = eta * {entrada} * {erro}
+
+* Se o modelo previu `0` mas o correto era `1`, o erro é positivo e os pesos aumentam.
+* Se previu `1` mas o correto era `0`, o erro é negativo e os pesos diminuem.
+* Se ele acertar, o erro é zero e os pesos não mudam.
+
+Esse processo se repete a cada época. Se ele passar por todas as entradas sem cometer nenhum erro (`erros_na_epoca == 0`), o código exibe que o modelo **convergiu** (ou seja, aprendeu perfeitamente a lógica) e encerra o treino antes do limite de épocas.
+
+---
+
+## O Problema Escolhido: A Porta AND
+
+A porta lógica AND só devolve `1` se **todas** as entradas forem `1`. O código passa exatamente essa matriz para o modelo:
+
+| Entrada 1 (X_1) | Entrada 2 (X_2) | Saída Alvo (Y) |
+| --- | --- | --- |
+| 0 | 0 | **0** |
+| 0 | 1 | **0** |
+| 1 | 0 | **0** |
+| 1 | 1 | **1** |
+
+Como a porta AND é **linearmente separável** (é possível traçar uma linha reta em um gráfico para separar os pontos `0` dos pontos `1`), o Perceptron consegue resolver este problema com 100% de precisão em poucas épocas.
+
+Esta é uma implementação simples e didática do Perceptron em Python puro (sem usar bibliotecas complexas como TensorFlow ou PyTorch), utilizando apenas o numpy para facilitar as operações matemáticas.
+
+código dissecado linha por linha. Para facilitar, dividi a explicação nas 4 grandes partes que compõem o script: a **Inicialização**, a **Previsão**, o **Treinamento** e a **Execução Prática**.
 
 ---
 
@@ -32,8 +85,8 @@ class Perceptron:
 * **O que faz:** É o construtor da classe. Ele roda automaticamente assim que criamos o Perceptron.
 * **Parâmetros:**
 * `self`: Refere-se ao próprio objeto que está sendo criado.
-* `num_entradas`: Quantas informações o neurônio vai receber por vez (no nosso caso, serão 2: $x_1$ e $x_2$).
-* `taxa_aprendizagem=0.1`: O nosso $\eta$ (visto na fórmula anterior). Se ninguém informar um valor, o padrão será `0.1`.
+* `num_entradas`: Quantas informações o neurônio vai receber por vez (no nosso caso, serão 2: x_1 e x_2).
+* `taxa_aprendizagem=0.1`: O nosso eta (visto na fórmula anterior). Se ninguém informar um valor, o padrão será `0.1`.
 * `epocas=10`: O número máximo de vezes que o algoritmo vai ler todo o conjunto de dados. O padrão é `10`.
 
 
@@ -84,7 +137,7 @@ class Perceptron:
 ```
 
 * **O que faz:** Calcula a fórmula clássica do neurônio artificial.
-* **Detalhe técnico:** O `np.dot` faz o **produto escalar**, multiplicando cada entrada pelo seu peso respectivo e somando tudo: $(x_1 \cdot w_1 + x_2 \cdot w_2 + \dots)$. No final, ele soma o `self.bias`.
+* **Detalhe técnico:** O `np.dot` faz o **produto escalar**, multiplicando cada entrada pelo seu peso respectivo e somando tudo: ((x_1 * w_1) + (x_2 * w_2) + (...) ). No final, ele soma o `self.bias`.
 
 ```python
         return 1 if soma_ponderada > 0 else 0
@@ -146,7 +199,7 @@ class Perceptron:
 
 ```
 
-* **O que faz:** Aplica a fórmula matemática do erro: $e_j = d_j - y_j$. Subtrai o palpite da resposta real.
+* **O que faz:** Aplica a fórmula matemática do erro: e_j = d_j - y_j. Subtrai o palpite da resposta real.
 
 ```python
                 if erro != 0:
@@ -167,14 +220,14 @@ class Perceptron:
 
 ```
 
-* **O que faz:** **A Regra do Perceptron na prática!** Atualiza os pesos somando a variação calculada pela fórmula $\Delta w = \eta \cdot x \cdot e$.
+* **O que faz:** **A Regra do Perceptron na prática!** Atualiza os pesos somando a variação calculada pela fórmula Delta w = eta * x * erro.
 
 ```python
                     self.bias += self.eta * erro
 
 ```
 
-* **O que faz:** Atualiza o viés de forma semelhante. Como a "entrada" do viés é conceitualmente sempre fixa em `1`, a fórmula fica simplificada apenas para $\Delta b = \eta \cdot e$.
+* **O que faz:** Atualiza o viés de forma semelhante. Como a "entrada" do viés é conceitualmente sempre fixa em `1`, a fórmula fica simplificada apenas para Delta b = eta * erro.
 
 ```python
                 print(f"Entrada: {entradas} | Alvo: {alvo} | Previsto: {previsao} | Erro: {erro}")
@@ -219,7 +272,7 @@ dados_treino = np.array([
 
 ```
 
-* **O que faz:** Cria a matriz $4 \times 2$ com as combinações de entrada da tabela verdade do operador lógico **AND**.
+* **O que faz:** Cria a matriz 4 * 2 com as combinações de entrada da tabela verdade do operador lógico **AND**.
 
 ```python
 alvos = np.array([0, 0, 0, 1])
